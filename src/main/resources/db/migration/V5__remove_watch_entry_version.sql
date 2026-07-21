@@ -1,0 +1,1 @@
+ALTER TABLE media_watch_entry DROP COLUMN version;

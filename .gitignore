@@ -35,3 +35,7 @@ build/
 
 #ETC
 application.properties
+application-dev.properties
+
+# Local development notes
+/src/main/resources/TODO.txt

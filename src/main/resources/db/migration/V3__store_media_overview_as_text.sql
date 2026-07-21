@@ -1,0 +1,2 @@
+ALTER TABLE media
+    ALTER COLUMN overview TYPE TEXT;
