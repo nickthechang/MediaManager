@@ -1,6 +1,6 @@
 # MediaManager — Development and learning plan
 
-Status: owner-selected working approach, 2026-12-04. The proposed tools and phase-zero setup are not yet installed or verified. This document is the durable project reference; update it deliberately when the owner changes direction.
+This is the durable learning and engineering roadmap. Follow it by default and revise it deliberately with the owner when goals or priorities change. For current progress, blockers, and the exact next step, read [PROJECT_STATE.md](PROJECT_STATE.md). Do not use this plan as a daily status log.
 
 ## Purpose
 
@@ -29,17 +29,19 @@ Prefer free tools and existing infrastructure. Confirm tool availability, compat
 
 Keep architecture definitions and documentation in Git, reviewed alongside code. Use a lightweight local documentation viewer first; avoid building a custom portal unless existing tools demonstrably fail the need. Make planned vs implemented vs tested vs deployed status explicit; inspect code and test evidence before changing status.
 
-## Phase 0 — visual and educational foundation (next)
+## Phase 0 — visual and engineering foundation
 
-Before resuming feature or deployment implementation:
-- [ ] Inspect current main and confirm the existing repository state and backlog.
-- [ ] Confirm VS Code and Java development tooling; establish a separate local or remote MediaManager workspace.
-- [ ] Establish a small version-controlled Structurizr/C4 model and local viewing instructions. Model verified existing components separately from planned frontend/deployment.
-- [ ] Establish a GitHub project roadmap (or use existing issues if Projects is unavailable). Avoid duplicate issues.
-- [ ] Create a current-state record, architecture source links, and learning skill/evidence tracker.
-- [ ] Walk through the existing application with the owner: entry point, security filter, controller, service, repository, entity, database, and provider integrations. Start at the big picture and zoom in.
-- [ ] Establish a baseline of the owner's understanding through short practical explanations; do not assume mastery from prior exposure.
-- [ ] Review the map together and agree on the first bounded implementation task.
+Establish these foundations before resuming feature or deployment implementation (track actual completion in PROJECT_STATE.md):
+- Inspect current main and confirm the existing repository state and backlog.
+- Confirm VS Code and Java development tooling; establish a separate local or remote MediaManager workspace.
+- Establish a small version-controlled Structurizr/C4 model and local viewing instructions. Model verified existing components separately from planned frontend/deployment.
+- Establish a GitHub project roadmap (or use existing issues if Projects is unavailable). Avoid duplicate issues.
+- Establish the current-state record, architecture source links, and learning skill/evidence tracker.
+- Establish branch/PR conventions, testing and formatting standards, and secure configuration rules.
+- Introduce minimal GitHub Actions CI early: build with the verified Java toolchain, run meaningful credential-free tests, and report failures. If the baseline cannot yet pass, document the blocker and fix it in the first implementation slice before treating CI as a release gate. Do not hide failures or weaken tests to obtain a green check.
+- Walk through the existing application with the owner: entry point, security filter, controller, service, repository, entity, database, and provider integrations. Start at the big picture and zoom in.
+- Establish a baseline of the owner's understanding through short practical explanations; do not assume mastery from prior exposure.
+- Review the map together and agree on the first bounded implementation task.
 
 Issue #8 is the existing deployment baseline assignment, to resume after this foundation. Issues #1–#7 are existing feature/testing backlog; inspect their current state before work. Do not duplicate or automatically admit them to an autonomous paid pipeline.
 
@@ -50,8 +52,17 @@ Issue #8 is the existing deployment baseline assignment, to resume after this fo
 3. Private Dell deployment: isolated Docker stack, PostgreSQL, persistent storage, private HTTPS, health checks, verified restart and recovery. Keep deployment behind explicit owner approval.
 4. Responsive frontend: discovery, library, media detail, diary, dashboard/statistics, settings.
 5. Backend improvements: consistent API contracts, idempotent saves, validation, filtering, pagination, caching only where warranted.
-6. Production engineering: broader tests, secure CI/CD, dependency/security review, backups, recovery, observability and actual usage feedback. Essential security and tests start in phase 2, not at the end.
+6. Production engineering: broaden tests and CI/CD, dependency/security review, backups, recovery, observability and actual usage feedback. Essential security, tests and CI start at the foundation, not at the end.
 7. Public portfolio demo on AWS: separate synthetic data, costs, security and architecture reviewed before approval; prepare interview-ready documentation.
+
+## Engineering practices from the start
+
+- **Version control and review:** focused branches, small PRs, clear acceptance criteria, independent review and owner-approved merge. Preserve reproducible test evidence.
+- **Continuous integration (CI):** GitHub Actions builds and tests proposed changes; add practical formatting/linting, integration tests with isolated PostgreSQL, migration tests and dependency/security checks incrementally. Use least-privilege workflow permissions, no live provider secrets, and synthetic fixtures. Check hosted execution costs/limits and obtain approval for additional spending. Do not change branch protection or credentials without approval.
+- **Continuous delivery (CD):** when packaging is ready, prepare a versioned, tested Docker image from the reviewed revision. Deployment remains a separately authorized action; no automatic production deployment. Verify image identity, health, restart behavior and rollback.
+- **Secure configuration:** keep real secrets and personal data outside Git; commit safe examples only. Validate inputs, enforce authorization, keep dependencies current, and use Flyway for reproducible schema evolution.
+- **Operational readiness:** add Docker and structured, redacted logging early; establish backup/restore and health checks before storing real data; add appropriate monitoring at deployment.
+- **Learning:** explain the purpose and actual operation of each engineering practice as it is introduced. Prefer the smallest useful implementation over enterprise complexity.
 
 ## Feature-by-feature workflow
 
@@ -94,7 +105,7 @@ Record independent versus assisted answers and practical evidence. Do not mark a
 
 ## Session continuity
 
-At the beginning of every session, read this plan and the latest project state, inspect current GitHub main, open PRs and issues when relevant, and confirm the next milestone. Do not assume prior agent reports are verified. At the end of a meaningful change, record exact commit/PR, test results, architecture impact, learning evidence, blockers, decisions and next action. Proposed files: docs/PROJECT_STATE.md, docs/ARCHITECTURE.md, docs/LEARNING_PROGRESS.md, docs/DEPLOYMENT.md. Create them as part of the relevant approved milestone; their existence is not implied here.
+Read this plan and [PROJECT_STATE.md](PROJECT_STATE.md) at the start of every session. The plan answers where we are going and how we work; the state file answers where we are now and what comes next. Check current GitHub main and relevant PRs/issues against the state file. Update PROJECT_STATE.md after each meaningful session or change, with dated, verified results, exact code revisions, blockers, learning evidence and the next safe action. Do not rewrite this roadmap for routine progress. Keep the state concise; use Git history for prior snapshots. Introduce separate architecture, learning evidence and deployment documentation only when useful; link them from the state instead of duplicating information. Never infer mastery or runtime success from agent reports alone.
 
 ## Boundaries
 
