@@ -1,86 +1,74 @@
-# Media Manager API
+# MediaManager
 
-A Spring Boot REST API for managing a personal media library across films, television shows, and video games.
+Track films, shows and games in a personal library. Save a title once, then log each viewing with its own date, rating and review. The statistics API counts saved titles and watch entries separately.
 
-Users can create accounts, maintain their own library, record watch history and reviews, view statistics, and discover media through TMDB and IGDB.
+[Architecture and request flows](docs/architecture.md) · [Angular client](frontend/) · [Spring Boot API](backend/)
 
-## Features
+## Project status
 
-- User registration and login with JWT authentication
-- BCrypt password hashing
-- User profile management
-- Change-password and password-reset flows
-- User-owned media library
-- Search, filtering, sorting, and pagination
-- Watch diary entries with dates, ratings, reviews, and rewatch tracking
-- Library statistics
-- TMDB integration for films and television shows
-- IGDB integration for video games
-- Swagger/OpenAPI documentation
-- Flyway database migrations
-- WebSocket messaging support
+The Angular client and Java API build separately. The client can render without the API, but catalog results and personal data require a running backend. Bootstrapping an empty PostgreSQL database is [still in progress](https://github.com/nickthechang/MediaManager/issues/8). Use isolated development data.
 
-## Tech Stack
+## Repository layout
 
-- Java 25
-- Spring Boot 3.5
-- Spring Security and JWT
-- Spring Data JPA and Hibernate
-- PostgreSQL
-- Flyway
-- Maven
-- TMDB API
-- IGDB API
-- JUnit and Spring Boot Test
-- Swagger/OpenAPI
+| Directory | Contents |
+| --- | --- |
+| [frontend/](frontend/) | Angular 18, TypeScript, client routes and HTTP services |
+| [backend/](backend/) | Java 25, Spring Boot 3.5, Maven wrapper, Flyway migrations and tests |
+| [docs/](docs/) | Architecture diagrams and links to the code behind each request |
 
-## Architecture
+## Build locally
 
-The application uses a layered, feature-based architecture. Responsibilities are separated into controllers, services, repositories, DTOs, mappers, models, validation, security, and exception handling.
+Use a JDK 25 installation and Node.js 22 with npm. Run each block in a separate terminal starting at the repository root.
 
-## Running Locally
+### Web client
 
-### Prerequisites
+```sh
+cd frontend
+npm ci
+npm run build
+npm start
+```
 
-- Java 25
-- PostgreSQL
-- TMDB API key
-- IGDB/Twitch client credentials
+Open [the web app](http://localhost:4200). The [development proxy](frontend/proxy.conf.json) sends requests under `/api`, `/auth`, `/media` and `/users` to `http://localhost:8080`.
 
-Configure your local database, JWT secret, and external API credentials in:
-src/main/resources/application-dev.properties
+### Java API
 
+```sh
+cd backend
+./mvnw clean compile
+```
 
-This file is ignored by Git so that credentials are not published.
+On Windows, use `.\mvnw.cmd clean compile` from the same directory. Compilation does not start the server or connect to PostgreSQL.
 
-Run the application:
+### Configure and run the API
 
-.\mvnw.cmd spring-boot:run
+Use a separate PostgreSQL database. Keep local settings in the ignored file `backend/src/main/resources/application-dev.properties` or supply them through the environment. Keep credentials out of Git and the Angular bundle.
 
-Open Swagger UI:
+| Purpose | Spring properties |
+| --- | --- |
+| PostgreSQL | `spring.datasource.url`, `spring.datasource.username`, `spring.datasource.password` |
+| Authentication | `jwt.secret`, `jwt.expiration` (milliseconds) |
+| Catalogs | `tmdb.api.key`, `igdb.client-id`, `igdb.client-secret` |
+| Mail | `spring.mail.host` and the settings for a development mail service |
 
-http://localhost:8080/swagger-ui/index.html
+If you used the old layout, your ignored configuration stays in the original directory. Copy the local settings you need to the new path and check the database URL before starting the API.
 
-## Testing
+For a configured development database with the required schema, run these commands from `backend/`.
 
-Run the automated tests with:
+| Action | macOS or Linux | Windows PowerShell |
+| --- | --- | --- |
+| Start the API | `./mvnw spring-boot:run -Dspring-boot.run.profiles=dev` | `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"` |
+| Run tests | `./mvnw test` | `.\mvnw.cmd test` |
 
-.\mvnw.cmd test
+The Spring context test requires its own working application configuration and an isolated database. After the API starts, explore the endpoints in [Swagger UI](http://localhost:8080/swagger-ui/index.html).
 
-
-The current test verifies that the Spring application context, database configuration, repositories, and Flyway migrations load successfully.
-
-## API Overview
+## API overview
 
 | Area | Example endpoints |
-|---|---|
-| Authentication | `POST /auth/register`, `POST /auth/login` |
-| Password management | `POST /auth/change-password`, `POST /auth/forgot-password` |
-| Profile | `GET /users/me`, `PUT /users/me`, `GET /users/me/stats` |
+| --- | --- |
+| Accounts | `POST /auth/register`, `POST /auth/login`, `POST /auth/change-password` |
+| Password recovery | `POST /auth/forgot-password`, `POST /auth/reset-password` |
+| Profile and statistics | `GET /users/me`, `PUT /users/me`, `GET /users/me/stats` |
 | Library | `GET /media`, `POST /media`, `PATCH /media/{id}`, `DELETE /media/{id}` |
-| Watch history | `GET /media/{id}/entries`, `POST /media/{id}/entries` |
-| External catalog | `/api/external/films/**`, `/api/external/shows/**`, `/api/external/games/**` |
-
-## Project Status
-
-This project is under active development. Upcoming work includes improved external API pagination, provider-side rating filters, caching, idempotent library saves, and timeline reporting.
+| Watch diary | `GET /media/{mediaId}/entries`, `POST /media/{mediaId}/entries` |
+| Catalog | `GET /api/external/films/discover`, `GET /api/external/games/search` |
