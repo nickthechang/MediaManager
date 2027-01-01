@@ -1,0 +1,13 @@
+# Dependencies, generated output and Angular cache
+/node_modules/
+/dist/
+/out-tsc/
+/.angular/
+/coverage/
+
+# Local configuration and development logs
+.env
+.env.*
+!.env.example
+*.local
+*.log
