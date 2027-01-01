@@ -1,6 +1,6 @@
 HELP.md
 target/
-.mvn/wrapper/maven-wrapper.jar
+**/.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
 
@@ -33,9 +33,12 @@ build/
 .vscode/
 
 
-#ETC
+# Local Spring configuration
 application.properties
 application-dev.properties
 
 # Local development notes
-/src/main/resources/TODO.txt
+**/src/main/resources/TODO.txt
+.env
+.env.*
+!.env.example
