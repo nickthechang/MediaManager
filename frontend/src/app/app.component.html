@@ -1,0 +1,39 @@
+<header class="top-nav">
+  <a routerLink="/" class="brand">
+    <span class="brand-mark">MT</span>
+    <span>Media Tracker</span>
+  </a>
+
+  <form class="top-search" (ngSubmit)="search()">
+    <input name="searchQuery" [(ngModel)]="searchQuery" placeholder="Search films, shows, games, or your library">
+  </form>
+
+  <nav>
+    @if (isLoggedIn()) {
+      <a routerLink="/library" routerLinkActive="active">Library</a>
+      <a routerLink="/discover" routerLinkActive="active">Discover</a>
+      <a routerLink="/profile" class="avatar-link" title="Profile settings">
+        @if (getAvatar()) {
+          <img [src]="getAvatar()" alt="Profile">
+        } @else {
+          <span>{{ getInitials() }}</span>
+        }
+      </a>
+      <button type="button" class="secondary" (click)="logout()">Logout</button>
+    } @else {
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+      <a routerLink="/discover" routerLinkActive="active">Discover</a>
+      <a routerLink="/login" routerLinkActive="active">Login</a>
+      <a routerLink="/register" routerLinkActive="active">Register</a>
+    }
+  </nav>
+</header>
+
+<main>
+  <router-outlet />
+</main>
+
+<footer class="app-footer">
+  <span>Media Tracker</span>
+  <span>Built for tracking what you watched, what you loved, and what is next.</span>
+</footer>
